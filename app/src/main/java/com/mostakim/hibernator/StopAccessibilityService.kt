@@ -101,14 +101,24 @@ class StopAccessibilityService : AccessibilityService() {
             )
         )
 
-        // 1. Force stop, only on a system page that shows this app's name.
+        // 1. Wait for the app's info page: a system page that shows this app's name. The first page
+        // of a run can take several seconds, because Android has to start the Settings app first
+        // (and newer Settings pass through a few screens). That wait must not use up the time for
+        // the button below, or the first app fails while the others work.
+        poll(12_000) {
+            val root = rootInActiveWindow ?: return@poll null
+            val owner = root.packageName?.toString() ?: return@poll null
+            if (isSystemApp(owner) && withText(root, label).isNotEmpty()) true else null
+        } ?: return apps.isStopped(pkg)
+
+        // 2. Force stop, only on that page.
         var greySince = 0L
         var grey = false
         val settingsPackage = poll(5_000, giveUp = { grey }) {
             val root = rootInActiveWindow ?: return@poll null
             val owner = root.packageName?.toString() ?: return@poll null
             if (!isSystemApp(owner)) return@poll null
-            if (root.findAccessibilityNodeInfosByText(label).isNullOrEmpty()) return@poll null
+            if (withText(root, label).isEmpty()) return@poll null
             val button = findForceStop(root, owner) ?: return@poll null
             if (!button.isEnabled) {
                 // Greyed out for a while: Android will not let this app be stopped.
@@ -120,17 +130,18 @@ class StopAccessibilityService : AccessibilityService() {
             if (press(button)) owner else null
         } ?: return apps.isStopped(pkg)
 
-        // 2. The confirm dialog, which must belong to the same page.
+        // 3. The confirm dialog, which must belong to the same page.
         poll(3_000) {
             if (apps.isStopped(pkg)) return@poll true
             val root = rootInActiveWindow ?: return@poll null
             if (root.packageName?.toString() != settingsPackage) return@poll null
             val confirm = root.findAccessibilityNodeInfosByViewId("android:id/button1")?.firstOrNull { it.isEnabled }
+                ?: okButton(root)
                 ?: return@poll null
             if (press(confirm)) true else null
         }
 
-        // 3. Android marks the app as stopped a moment later.
+        // 4. Android marks the app as stopped a moment later.
         return poll(1_500) { if (apps.isStopped(pkg)) true else null } == true
     }
 
@@ -150,13 +161,40 @@ class StopAccessibilityService : AccessibilityService() {
         root.findAccessibilityNodeInfosByViewId("$owner:id/force_stop_button")?.firstOrNull()?.let { return it }
         val words = wordsBySource.getOrPut(owner) { forceStopWords(owner) }
         words.forEach { word ->
-            root.findAccessibilityNodeInfosByText(word)
-                ?.firstOrNull { node ->
-                    (node.text ?: node.contentDescription)?.toString()?.trim().equals(word, ignoreCase = true)
-                }
-                ?.let { return it }
+            withText(root, word).firstOrNull { node ->
+                (node.text ?: node.contentDescription)?.toString()?.trim().equals(word, ignoreCase = true)
+            }?.let { return it }
         }
         return null
+    }
+
+    /**
+     * Nodes whose text or description contains [text]. Android's own search finds nothing on pages
+     * built with Jetpack Compose (App info on Pixel and stock Android 14+), so the page is then
+     * walked node by node.
+     */
+    private fun withText(root: AccessibilityNodeInfo, text: String): List<AccessibilityNodeInfo> {
+        root.findAccessibilityNodeInfosByText(text)?.takeIf { it.isNotEmpty() }?.let { return it }
+        val found = mutableListOf<AccessibilityNodeInfo>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        var seen = 0
+        while (queue.isNotEmpty() && seen < 3000) {
+            val node = queue.removeFirst()
+            seen++
+            val shown = (node.text ?: node.contentDescription)?.toString()
+            if (shown != null && shown.contains(text, ignoreCase = true)) found += node
+            for (i in 0 until node.childCount) node.getChild(i)?.let { queue.add(it) }
+        }
+        return found
+    }
+
+    /** The confirm button of a dialog without Android's usual button id (Compose dialogs). */
+    private fun okButton(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        val ok = android.content.res.Resources.getSystem().getString(android.R.string.ok)
+        return withText(root, ok).firstOrNull { node ->
+            (node.text ?: node.contentDescription)?.toString()?.trim().equals(ok, ignoreCase = true) && node.isEnabled
+        }
     }
 
     /** The button's words in the phone's own language, read from its Settings app. */
