@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hibernator</string>
+    <string name="tile_label">Hibernate</string>
+    <string name="settings">Settings</string>
+    <string name="search">Search apps</string>
+    <string name="back">Back</string>
+
+    <plurals name="awake_n">
+        <item quantity="one">%d app awake</item>
+        <item quantity="other">%d apps awake</item>
+    </plurals>
+    <plurals name="hibernate_n">
+        <item quantity="one">Hibernate %d app</item>
+        <item quantity="other">Hibernate %d apps</item>
+    </plurals>
+    <plurals name="hibernated_n">
+        <item quantity="one">%d app hibernated</item>
+        <item quantity="other">%d apps hibernated</item>
+    </plurals>
+    <string name="failed_n">Could not stop: %d</string>
+    <string name="awake_sub">Running in the background right now</string>
+    <string name="awake_estimate">These may be running in the background</string>
+    <string name="idle_title">Not running, can wake up (%d)</string>
+    <string name="asleep_title">Hibernated (%d)</string>
+    <string name="wake">Wake</string>
+    <string name="working">Hibernating %1$d of %2$d</string>
+    <string name="all_asleep">Everything on the list is asleep</string>
+    <string name="sort_name">Sorted by name</string>
+    <string name="sort_used">Sorted by last used</string>
+    <string name="nothing_here">No apps found</string>
+    <string name="cannot_open">This can\'t be opened</string>
+
+    <string name="why_foreground">Working in the background now</string>
+    <string name="why_service">Background service running</string>
+    <string name="why_cached">Still in memory</string>
+    <string name="why_idle">Not used lately</string>
+    <string name="why_unknown">May be running</string>
+    <string name="last_used">Last used: %s</string>
+
+    <string name="setup_title">One step before you start</string>
+    <string name="setup_accessibility">Hibernator needs the Accessibility permission. When you tap Hibernate, it opens the info page of each app on your list and presses Force stop for you. It reads the screen only during that time. Nothing is saved or sent anywhere.</string>
+    <string name="setup_restricted">If the switch is greyed out: open App info, tap the three dots at the top, choose Allow restricted settings, then try again.</string>
+    <string name="open_accessibility">Open Accessibility settings</string>
+    <string name="open_app_info">Open App info</string>
+    <string name="setup_shizuku_start">Shizuku is not running. Open it and start it. On a phone without root, this is needed again after each restart.</string>
+    <string name="setup_shizuku_allow">Shizuku is running. Allow Hibernator to use it.</string>
+    <string name="open_shizuku">Open Shizuku</string>
+    <string name="allow">Allow</string>
+    <string name="setup_root">Root access was not given. Allow Hibernator in your root manager, then try again.</string>
+    <string name="try_again">Try again</string>
+
+    <string name="mode_title">How apps are stopped</string>
+    <string name="mode_accessibility">Accessibility</string>
+    <string name="mode_accessibility_desc">Works on any phone. The screen must be on while it works.</string>
+    <string name="mode_shizuku">Shizuku</string>
+    <string name="mode_shizuku_desc">No root needed. Works silently and can be automatic.</string>
+    <string name="mode_root">Root</string>
+    <string name="mode_root_desc">For rooted phones. Works silently and can be automatic.</string>
+
+    <string name="auto_title">Auto hibernate</string>
+    <string name="auto_on">Auto hibernate is on</string>
+    <string name="auto_desc">Hibernates the list about 5 minutes after the screen turns off</string>
+    <string name="auto_needs">Needs Shizuku or Root</string>
+    <string name="pause_title">Pause while charging</string>
+    <string name="pause_desc">Lets apps sync when plugged in</string>
+
+    <string name="more_title">More</string>
+    <string name="never_title">Never hibernate</string>
+    <string name="never_desc">Apps on the list: %d</string>
+    <string name="never_note">Put messaging and alarm apps here. A hibernated app usually gets no notifications or alarms until you open it again.</string>
+    <string name="usage_title">Last used time</string>
+    <string name="usage_on">Usage access is on</string>
+    <string name="usage_off">Turn on to group running apps, skip playing apps and sort by last use</string>
+    <string name="shortcut_title">Add home screen shortcut</string>
+    <string name="shortcut_desc">Hibernates the list in one tap</string>
+    <string name="shortcut_unsupported">Your home screen does not support this</string>
+
+    <string name="add_title">Add apps</string>
+    <string name="add_note">Tick once and the app stays on your hibernate list. On the list: %d</string>
+    <string name="add_first">Add apps to your list first</string>
+    <string name="list_empty">Your hibernate list is empty. Add apps once, then one tap hibernates them all.</string>
+    <string name="checking">Checking apps</string>
+    <string name="hibernate_one">Hibernate only this app</string>
+    <string name="open_app">Open app</string>
+    <string name="remove_from_list">Remove from list</string>
+    <string name="move_to_never">Never hibernate this app</string>
+    <string name="close">Close</string>
+    <string name="list_title">Hibernate list</string>
+    <string name="add_new_title">Add new apps automatically</string>
+    <string name="add_new_desc">Apps you install from now on go on the list</string>
+    <string name="skip_title">Skip when hibernating</string>
+    <string name="skip_playing_title">Apps playing media</string>
+    <string name="skip_playing_desc">Music or video keeps playing</string>
+    <string name="skip_paused_title">Apps with paused media</string>
+    <string name="skip_paused_desc">So you can resume where you stopped</string>
+    <string name="skip_idle_title">Background-free apps</string>
+    <string name="skip_idle_desc">Skips apps with no service running, even if still in memory. Faster, but they can wake up later.</string>
+    <string name="skip_idle_needs">Needs to know what is running: turn on Usage access, or use Shizuku or Root</string>
+    <string name="awake_title">Running now (%d)</string>
+    <string name="maybe_title">Used in the last day, may be running (%d)</string>
+    <string name="idle_guess_title">Probably not running (%d)</string>
+    <string name="why_asleep">Hibernated</string>
+    <string name="usage_card">Turn on Usage access so Hibernator can group running apps and leave the app that is playing music alone.</string>
+    <string name="usage_open">Open Usage access</string>
+    <string name="usage_needed_title">Turn on Usage access</string>
+    <string name="usage_needed">Needed to know which app is playing</string>
+    <string name="all_apps">All apps (%d)</string>
+    <string name="found_apps">Found (%d)</string>
+    <string name="add_all">Add all</string>
+    <string name="remove_all">Remove all</string>
+    <string name="skip_paused_guess">Skips music and video apps whose player is still running</string>
+    <string name="service_stuck">Accessibility is on but not responding. Turn it off and on again.</string>
+    <string name="skipped_media">Skipped, media: %s</string>
+    <string name="skipped_idle">Skipped, background-free: %s</string>
+    <string name="ignore_skip">Always hibernate, never skip</string>
+    <string name="use_skip">Follow skip settings again</string>
+    <string name="overlay_title">Progress screen</string>
+    <string name="overlay_desc">Covers the app pages while hibernating and keeps the screen on</string>
+    <string name="overlay_count">%1$d of %2$d</string>
+    <string name="stop">Stop</string>
+    <string name="stopping">Stopping</string>
+    <string name="not_done_n">You stopped it. Not done: %d</string>
+    <string name="show_system_title">Show system apps</string>
+    <string name="show_system_desc">Lists apps that came with the phone, such as YouTube or Chrome, on the Add apps page</string>
+    <string name="system_title">System apps (%d)</string>
+    <string name="system_note">These came with the phone. Add only ones you know; \"Add all\" leaves them out.</string>
+    <string name="blocked_title">Can\'t be added (%d)</string>
+    <string name="blocked_self">This app</string>
+    <string name="blocked_shizuku">Needed for Shizuku mode</string>
+    <string name="blocked_keyboard">Keyboard in use</string>
+    <string name="blocked_launcher">Your home screen</string>
+    <string name="blocked_phone">Your phone app</string>
+    <string name="blocked_sms">Your SMS app</string>
+    <string name="blocked_admin">Device admin app</string>
+    <string name="blocked_accessibility">Its Accessibility service is on</string>
+    <string name="blocked_alarm">Your alarms would not ring</string>
+    <string name="blocked_system">Needed by the phone</string>
+    <string name="blocked_disabled">Disabled, so it can\'t run</string>
+    <string name="folded">Folded</string>
+    <string name="unfolded">Unfolded</string>
+    <string name="developed_by">Developed by Mostakim Alam</string>
+    <string name="version">Version %s</string>
+</resources>

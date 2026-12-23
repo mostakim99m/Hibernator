@@ -1,0 +1,133 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ 'README.md', 'docs/**' ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: Hibernator
+  APP_TITLE: Hibernator
+  KEEP_RELEASES: 5
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # A project uploaded as a .zip still works: it is unpacked into the repo and committed,
+      # so the code always lives in the repo itself.
+      - name: Unpack an uploaded zip into the repo
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          [ ${#zips[@]} -eq 0 ] && exit 0
+          for z in "${zips[@]}"; do
+            rm -rf /tmp/unz && mkdir /tmp/unz && unzip -q -o "$z" -d /tmp/unz
+            s=$(find /tmp/unz -maxdepth 3 \( -name settings.gradle.kts -o -name settings.gradle \) -not -path '*/__MACOSX/*' | head -1)
+            if [ -z "$s" ]; then echo "::error::$z does not contain an Android project"; exit 1; fi
+            src=$(dirname "$s")
+            rm -rf "$src/.github"
+            cp -a "$src/." .
+            git rm -q "$z"
+          done
+          # Signing keys must never be committed: they live in repository secrets.
+          find . -path ./.git -prune -o \( -name '*.jks' -o -name '*.keystore' \) -print -exec rm -f {} +
+          if grep -rqs --include='*.gradle*' -E 'store(Password|File) = (file\()?"' .; then
+            echo "::error::The uploaded project has signing passwords in its Gradle files; use the secrets instead (see HANDOFF.md)."; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Unpack uploaded zip into the repo"
+          git push
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS and SIGNING_KEY_PASSWORD secrets (Settings › Secrets and variables › Actions)."; exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing.jks"
+          echo "SIGNING_KEYSTORE=$RUNNER_TEMP/signing.jks" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew testReleaseUnitTest assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          cp "$apk" "$APP_NAME.apk"
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          ver=$("$aapt2" dump badging "$APP_NAME.apk" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          echo "Version: $ver"
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          mv "$APP_NAME.apk" "$APP_NAME-$ver.apk"
+          echo "APK=$APP_NAME-$ver.apk" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-apk
+          path: ${{ env.APK }}
+
+      # Builds can start late and out of order; only the newest commit may become the release.
+      - name: Is this still the newest commit?
+        id: newest
+        run: |
+          head=$(git ls-remote origin "refs/heads/${GITHUB_REF_NAME}" | cut -f1)
+          if [ "$head" = "$(git rev-parse HEAD)" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"
+          else echo "yes=false" >> "$GITHUB_OUTPUT"; echo "Newer commit $head exists, skipping release"; fi
+
+      - name: Remove older files from this release
+        if: steps.newest.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null |
+            while read -r a; do
+              if [ "$a" != "$APK" ]; then gh release delete-asset "v$VERSION" "$a" -R "$GITHUB_REPOSITORY" -y; fi
+            done || true
+
+      - uses: softprops/action-gh-release@v2
+        if: steps.newest.outputs.yes == 'true'
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: ${{ env.APP_TITLE }} ${{ env.VERSION }}
+          body: |
+            Stop background apps in one tap to save battery and memory — with Accessibility, Shizuku or root.
+
+            **${{ env.APK }}** — download it and open it on your phone to install. New versions install over the old one.
+
+            Requires Android 8.0 or newer.
+          files: ${{ env.APK }}
+          overwrite_files: true
+          make_latest: true
+
+      - name: Keep only the newest releases
+        if: steps.newest.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq ".[${KEEP_RELEASES}:][].tagName" |
+            while read -r t; do gh release delete "$t" -R "$GITHUB_REPOSITORY" --cleanup-tag -y; done
