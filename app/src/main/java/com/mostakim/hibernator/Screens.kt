@@ -580,8 +580,9 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onNever: () -> Unit) {
                 Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(stringResource(R.string.developed_by), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.app_name), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.version, version), fontSize = 13.sp, color = Muted)
+                Text(stringResource(R.string.developed_by), fontSize = 13.sp, color = Muted)
             }
         }
     }
