@@ -14,7 +14,7 @@ android {
         targetSdk = 35
         // Every CI build gets a higher versionCode, so updates install over the old app.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "1.11.2"
+        versionName = "1.11.3"
     }
 
     // Always the same key, so new builds install over the old app. Never change it.

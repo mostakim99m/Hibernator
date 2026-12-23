@@ -310,8 +310,8 @@ class Apps(context: Context) {
         add(context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage, Blocked.PHONE)
         add(Telephony.Sms.getDefaultSmsPackage(context), Blocked.SMS)
         context.getSystemService(DevicePolicyManager::class.java)?.activeAdmins?.forEach { add(it.packageName, Blocked.ADMIN) }
-        Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-            ?.split(':')?.forEach { if ('/' in it) add(it.substringBefore('/'), Blocked.ACCESSIBILITY) }
+        // Apps with an Accessibility service on (cleaners and the like) may be stopped too; the
+        // service is then off until the owner turns it on again.
         // The page with the Force stop button must stay alive while it is being used.
         val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
         listOf("android", "com.android.settings", "com.android.systemui", "com.google.android.gms", handler(details))
