@@ -58,15 +58,25 @@ class StopAccessibilityService : AccessibilityService() {
         try {
             overlay?.show()
             listen(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
-            for ((index, pkg) in packages.withIndex()) {
+            // An app that fails goes to the end of the queue and gets one more try after the others
+            // (some apps, Facebook for one, often fail once and stop fine on the next try).
+            val queue = ArrayDeque(packages.map { it to false })   // package, already retried
+            var done = 0
+            while (queue.isNotEmpty()) {
                 if (stopRequested || !power.isInteractive || instance !== this) break
-                overlay?.working(index, pkg, apps.label(pkg))
+                val (pkg, retried) = queue.removeFirst()
+                overlay?.working(done, pkg, apps.label(pkg))
                 val stopped = apps.isStopped(pkg) || stopOne(pkg, apps)
                 missesInARow = if (stopped) 0 else missesInARow + 1
-                onProgress(index + 1)
-                overlay?.done(index + 1)
                 // The person has moved on, or this phone's page is not understood.
                 if (missesInARow >= 3) break
+                if (!stopped && !retried) {
+                    queue.addLast(pkg to true)
+                    continue
+                }
+                done++
+                onProgress(done)
+                overlay?.done(done)
             }
             listen(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
             if (backToApp) {
