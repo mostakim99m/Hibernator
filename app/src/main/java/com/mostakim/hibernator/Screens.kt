@@ -1,5 +1,6 @@
 package com.mostakim.hibernator
 
+import androidx.compose.ui.text.style.TextAlign
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -197,6 +198,37 @@ fun HomeScreen(vm: MainViewModel, progress: Progress?, onSettings: () -> Unit, o
     }
 
     chosen?.let { app -> AppMenu(vm, app, canStop = progress == null && vm.ready) { chosen = null } }
+}
+
+/** Shown once, the first time the app opens: what it is, its version and who made it. */
+@Composable
+fun FirstRunAbout() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("about", android.content.Context.MODE_PRIVATE) }
+    var show by remember { mutableStateOf(!prefs.getBoolean("shown", false)) }
+    if (!show) return
+    val close = { prefs.edit().putBoolean("shown", true).apply(); show = false }
+    val icon = remember {
+        context.packageManager.getApplicationIcon(context.packageName).toBitmap(192, 192).asImageBitmap()
+    }
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    AlertDialog(
+        onDismissRequest = close,
+        containerColor = Raised,
+        text = {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                androidx.compose.foundation.Image(icon, null, Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)))
+                Text(stringResource(R.string.app_name), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.padding(top = 14.dp))
+                Text(stringResource(R.string.version, version), fontSize = 14.sp, color = Muted, modifier = Modifier.padding(top = 2.dp))
+                Text(
+                    stringResource(R.string.about_text), fontSize = 15.sp, color = Ink, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+                Text(stringResource(R.string.developed_by), fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 16.dp))
+            }
+        },
+        confirmButton = { TextButton(close) { Text(stringResource(R.string.about_start), fontWeight = FontWeight.Bold) } },
+    )
 }
 
 /** What can be done with one app on the list. */
@@ -580,9 +612,8 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit, onNever: () -> Unit) {
                 Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(stringResource(R.string.app_name), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.version, version), fontSize = 13.sp, color = Muted)
-                Text(stringResource(R.string.developed_by), fontSize = 13.sp, color = Muted)
+                Text(stringResource(R.string.app_name) + " " + version, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.developed_by), fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 2.dp))
             }
         }
     }

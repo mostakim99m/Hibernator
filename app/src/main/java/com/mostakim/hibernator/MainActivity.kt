@@ -225,6 +225,7 @@ class MainActivity : AppCompatActivity() {
                     "never" -> NeverScreen(vm, onBack = { screen = "settings" })
                     else -> HomeScreen(vm, progress, onSettings = { screen = "settings" }, onAdd = { screen = "add" })
                 }
+                FirstRunAbout()
             }
         }
     }

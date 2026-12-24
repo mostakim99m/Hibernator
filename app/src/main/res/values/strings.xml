@@ -140,5 +140,7 @@
     <string name="folded">Folded</string>
     <string name="unfolded">Unfolded</string>
     <string name="developed_by">Developed by Mostakim Alam</string>
+    <string name="about_text">Stops the apps running in the background with one tap, to save battery and memory.</string>
+    <string name="about_start">Get started</string>
     <string name="version">Version %s</string>
 </resources>
